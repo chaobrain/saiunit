@@ -309,6 +309,16 @@ class TestQuantityShapeManipulation:
         assert r.shape == (2, 2)
         assert r.unit == _metre
 
+    @pytest.mark.parametrize('mantissa', [np.arange(6.0), jnp.arange(6.0)])
+    def test_reshape_takes_the_dimensions_as_separate_arguments(self, mantissa):
+        # issue #154: reshape(-1, 1) once bound 1 to ``order`` and returned shape (6,)
+        q = Quantity(mantissa, unit=_metre)
+        assert q.reshape(-1, 1).shape == (6, 1)
+        assert q.reshape(2, 3).shape == (2, 3)
+        assert q.reshape(6).shape == q.reshape((6,)).shape == (6,)
+        np.testing.assert_array_equal(q.reshape(3, 2, order='F').mantissa, np.reshape(np.arange(6.0), (3, 2), order='F'))
+        assert q.reshape(-1, 1).unit == _metre
+
     def test_flatten(self):
         q = Quantity(np.array([[1.0, 2.0], [3.0, 4.0]]), unit=_metre)
         r = q.flatten()
