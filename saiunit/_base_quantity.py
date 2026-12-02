@@ -3325,14 +3325,15 @@ class Quantity:
             r = xp.repeat(self.mantissa, repeats, axis=axis)
         return Quantity(r, unit=self.unit)
 
-    def reshape(self, shape, order='C') -> 'Quantity':
+    def reshape(self, *shape, order='C') -> 'Quantity':
         """
         Return a quantity with the same data but a new shape.
 
         Parameters
         ----------
-        shape : int or tuple of ints
-            New shape.
+        *shape : int or tuple of ints
+            New shape: one tuple, or the dimensions as separate arguments
+            (``q.reshape(-1, 1)``), as for ``numpy.ndarray.reshape``.
         order : {'C', 'F'}, optional
             Memory layout order (default ``'C'``).
 
@@ -3350,7 +3351,11 @@ class Quantity:
             >>> q = u.Quantity(jnp.array([1.0, 2.0, 3.0]), unit=u.mV)
             >>> q.reshape((3, 1)).shape
             (3, 1)
+            >>> q.reshape(-1, 1).shape
+            (3, 1)
         """
+        if len(shape) == 1:
+            shape = shape[0]
         xp = get_backend(self)
         try:
             return Quantity(xp.reshape(self.mantissa, shape, order=order), unit=self.unit)
